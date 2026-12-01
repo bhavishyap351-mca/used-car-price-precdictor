@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Used Car Price Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef0fb;--card:#fff;--tx:#14172b;--mut:#646b85;--bd:#e2e5f3;--ac:#4f46e5;--ac2:#14b8a6;--in:#f5f6fd;--sh:0 8px 28px #2a2f6a14;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d1a;--card:#151829;--tx:#eef0fc;--mut:#98a0be;--bd:#272c47;--in:#0f1222;--sh:0 8px 28px #0006;--ac:#818cf8}}
+:root[data-theme="dark"]{--bg:#0b0d1a;--card:#151829;--tx:#eef0fc;--mut:#98a0be;--bd:#272c47;--in:#0f1222;--sh:0 8px 28px #0006;--ac:#818cf8}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.hero{background:radial-gradient(circle at 85% 20%,#14b8a6aa,transparent 45%),linear-gradient(135deg,#4338ca,#7c3aed 55%,#0ea5a4);color:#fff;padding:30px 18px 78px;position:relative;overflow:hidden}
+.in{max-width:1020px;margin:0 auto;padding:0 14px}
+.hero .in{position:relative}
+.hero h1{margin:6px 0 8px;font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.12;font-weight:800;max-width:560px}
+.hero p{margin:0 0 14px;opacity:.92;max-width:520px}
+.tags{display:flex;gap:7px;flex-wrap:wrap}.tags span{background:#ffffff26;border:1px solid #ffffff40;padding:4px 12px;border-radius:99px;font-size:.78rem;backdrop-filter:blur(6px)}
+.hero svg{position:absolute;right:-10px;bottom:-6px;width:min(52%,420px);opacity:.95}
+.lay{display:grid;gap:16px;margin-top:-56px;position:relative}
+@media(min-width:900px){.lay{grid-template-columns:1.05fr .95fr;align-items:start}.sticky{position:sticky;top:14px}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;box-shadow:var(--sh);margin-bottom:16px}
+.lay .card{margin-bottom:0}
+h2{margin:0 0 14px;font-size:1.02rem;font-weight:800}
+label{display:block;font-size:.72rem;color:var(--mut);margin:14px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+label:first-of-type{margin-top:0}
+input[type=text],select{width:100%;padding:12px 13px;border:1.5px solid var(--bd);border-radius:12px;background:var(--in);color:var(--tx);font:inherit;outline:0;transition:.15s}
+input[type=text]:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px #4f46e533}
+.hint{font-size:.76rem;color:var(--mut);margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{flex:1 1 auto;padding:10px 12px;border:1.5px solid var(--bd);border-radius:12px;background:var(--in);color:var(--tx);font:inherit;font-size:.86rem;cursor:pointer;transition:.15s}
+.chips button:hover{border-color:var(--ac)}
+.chips button.on{background:linear-gradient(135deg,var(--ac),#7c3aed);border-color:transparent;color:#fff;font-weight:600;box-shadow:0 4px 12px #4f46e555}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+.res{text-align:center}
+.gauge{position:relative;width:min(260px,80%);margin:0 auto}
+.gauge svg{width:100%;display:block}
+.gauge .gt{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.gauge b{font-size:1.6rem;font-weight:800;display:block;line-height:1}.gauge small{color:var(--mut);font-size:.72rem}
+.lbl{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-top:12px}
+.big{font-size:clamp(2.3rem,8vw,3.2rem);font-weight:800;line-height:1.1;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rng{color:var(--mut);font-size:.9rem}
+.badge{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;font-size:.78rem;font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.kp div{background:var(--in);border-radius:14px;padding:10px 4px}.kp b{display:block;font-size:1rem}.kp small{color:var(--mut);font-size:.7rem}
+.ins{display:flex;flex-direction:column;gap:6px;margin-top:14px;text-align:left}
+.ins span{background:var(--in);border-radius:10px;padding:8px 12px;font-size:.82rem;color:var(--mut)}.ins b{color:var(--tx)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 12px;margin-top:22px;scrollbar-width:none}
+.tabs button{white-space:nowrap;padding:10px 16px;border:1.5px solid var(--bd);border-radius:99px;background:var(--card);color:var(--mut);font:inherit;font-weight:600;font-size:.86rem;cursor:pointer}
+.tabs button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.panel{display:none}.panel.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cw{position:relative;height:230px}
+.m4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}@media(max-width:560px){.m4{grid-template-columns:1fr 1fr}}
+.m4 div{background:linear-gradient(135deg,#4f46e514,#14b8a61f);border:1px solid var(--bd);border-radius:14px;padding:12px 6px;text-align:center}.m4 b{display:block;font-size:1.2rem}.m4 small{color:var(--mut);font-size:.7rem}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:12px}th,td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.cap{color:var(--mut);font-size:.78rem;margin:12px 0 0}
+.drop{display:block;border:2px dashed var(--bd);border-radius:16px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;background:var(--in)}
+.drop input{display:none}.drop:hover{border-color:var(--ac)}
+#pimg{display:none;max-width:100%;max-height:240px;border-radius:14px;margin:12px auto 0}
+button.pdf{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;font:700 1rem Inter,system-ui,sans-serif;cursor:pointer;margin-top:14px;box-shadow:0 8px 20px #4f46e540}
+.fb{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);border-radius:16px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 10px 30px #0005;z-index:9;cursor:pointer}
+.fb b{font-size:1.15rem}.fb span{font-size:.78rem;opacity:.75}
+@media(min-width:900px){.fb{display:none}}
+main{padding-bottom:84px}
+</style></head><body>
+<header class="hero"><div class="in"><div class="tags"><span>🤖 Machine Learning</span><span id="tagr2"></span><span>🇮🇳 Indian cars</span></div>
+<h1>What is your used car really worth?</h1><p>Get an AI-estimated resale price, see how its value changes over the next 3 years, and download a PDF report.</p></div>
+<svg viewBox="0 0 400 160" fill="none" aria-hidden="true"><path d="M20 118c0-14 8-22 22-26l46-30c8-5 16-8 28-8h92c14 0 24 4 34 12l30 22c20 2 36 6 44 14 6 6 6 14 4 22H20z" fill="#ffffff2e" stroke="#fff" stroke-width="2.5"/><path d="M104 66l-30 26h118V58h-60c-12 0-20 2-28 8zM206 58v34h72l-26-22c-8-8-18-12-30-12z" fill="#ffffff40"/><circle cx="96" cy="128" r="24" fill="#14172b" stroke="#fff" stroke-width="4"/><circle cx="96" cy="128" r="9" fill="#fff"/><circle cx="296" cy="128" r="24" fill="#14172b" stroke="#fff" stroke-width="4"/><circle cx="296" cy="128" r="9" fill="#fff"/></svg></header>
+<main class="in"><div class="lay">
+<section class="card"><h2>🔧 Your car</h2>
+<label>Car</label><select id="car"></select>
+<div class="row"><div><label>New car price (₹)</label><input id="pp" type="text" inputmode="numeric"><div class="hint" id="pph"></div></div>
+<div><label>Kilometres driven</label><input id="kms" type="text" inputmode="numeric"><div class="hint" id="kmh"></div></div></div>
+<label>Car age: <span id="agev"></span></label><input id="age" type="range" min="0" max="15" value="4">
+<label>Previous owners</label><div class="chips" id="c_own"></div>
+<label>Fuel</label><div class="chips" id="c_fuel"></div>
+<div class="row"><div><label>Transmission</label><div class="chips" id="c_trans"></div></div><div><label>Seller</label><div class="chips" id="c_seller"></div></div></div>
+<label>Condition</label><div class="chips" id="c_cond"></div>
+<p class="hint">Condition is not in the training data, so it is applied as a simple rule: Excellent +5%, Average −8%, Poor −20%.</p></section>
+
+<section class="card res sticky" id="resCard"><h2>💰 Estimated resale price</h2>
+<div class="gauge"><svg viewBox="0 0 200 112"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ef4444"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+<path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="var(--bd)" stroke-width="16" stroke-linecap="round"/>
+<path id="garc" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 252" style="transition:stroke-dasharray .6s ease"/></svg>
+<div class="gt"><b id="gpct"></b><small>of the new price</small></div></div>
+<div class="lbl">Likely resale price</div><div class="big" id="price"></div><div class="rng" id="rng"></div><span class="badge" id="badge"></span>
+<div class="kp"><div><b id="k2"></b><small>Value lost</small></div><div><b id="k3"></b><small>Car age</small></div><div><b id="k4"></b><small>Next year</small></div></div>
+<div class="ins" id="ins"></div></section></div>
+
+<div class="tabs" id="tabs"><button class="on" data-t="p1">📈 Future value</button><button data-t="p2">📉 Price drivers</button><button data-t="p3">📊 Model performance</button><button data-t="p4">📄 Photo &amp; report</button></div>
+<section class="card panel on" id="p1"><h2>📈 Estimated value over the next 1, 2 and 3 years</h2>
+<label>Kilometres driven per year: <span id="yrv"></span></label><input id="yr" type="range" min="3000" max="30000" step="1000" value="10000">
+<div class="cw"><canvas id="ch4"></canvas></div><div class="tw" id="ftab"></div>
+<p class="cap">The green band is the model’s typical error. It assumes the car stays in the same condition and the new-car price does not change (inflation is not included).</p></section>
+<section class="card panel" id="p2"><h2>📉 How price falls as the car gets older</h2><div class="cw"><canvas id="ch1"></canvas></div>
+<h2 style="margin-top:22px">🛣️ How price changes with kilometres driven</h2><div class="cw"><canvas id="ch2"></canvas></div><p class="cap">The big dot is your car. Everything else is kept the same.</p></section>
+<section class="card panel" id="p3"><h2>📊 Model performance dashboard</h2><div class="m4" id="dash"></div>
+<div class="cw"><canvas id="ch3"></canvas></div><div class="tw" id="mtab"></div>
+<h2 style="margin-top:22px">Actual vs predicted price (test data)</h2><div class="cw"><canvas id="ch5"></canvas></div>
+<p class="cap">R² closer to 1 is better. MAE and RMSE show how many rupees the model is off on average. CV is a 5-fold cross-validation (a small ± means the model is stable). Dataset: about 200 Indian cars (CarDekho, 2018).</p></section>
+<section class="card panel" id="p4"><h2>📷 Car photo and 📄 PDF report</h2>
+<label class="drop"><input id="photo" type="file" accept="image/*">📷 Tap to upload a photo of the car</label><img id="pimg" alt="Car photo">
+<p class="hint">For now the photo is only added to the report. Future scope: detect damage from the photo (computer vision).</p>
+<button class="pdf" id="pdf">📄 Download PDF report</button><div class="hint" id="pdfmsg"></div></section>
+</main>
+<div class="fb" id="fb"><div><span>Estimated resale price</span><br><b id="fbp"></b></div><span>View details ↑</span></div>
+<script>
+const D={"cars": [{"n": "Honda Amaze", "b": "Honda", "p": 7.0, "c": 7}, {"n": "Honda Brio", "b": "Honda", "p": 5.9, "c": 10}, {"n": "Honda City", "b": "Honda", "p": 12.15, "c": 26}, {"n": "Honda Jazz", "b": "Honda", "p": 8.4, "c": 7}, {"n": "Hyundai Creta", "b": "Hyundai", "p": 13.6, "c": 3}, {"n": "Hyundai Elantra", "b": "Hyundai", "p": 14.79, "c": 2}, {"n": "Hyundai Eon", "b": "Hyundai", "p": 4.43, "c": 6}, {"n": "Hyundai Grand i10", "b": "Hyundai", "p": 5.7, "c": 8}, {"n": "Hyundai Verna", "b": "Hyundai", "p": 9.4, "c": 14}, {"n": "Hyundai Xcent", "b": "Hyundai", "p": 7.13, "c": 3}, {"n": "Hyundai i10", "b": "Hyundai", "p": 4.6, "c": 5}, {"n": "Hyundai i20", "b": "Hyundai", "p": 6.79, "c": 9}, {"n": "Maruti 800", "b": "Maruti", "p": 2.28, "c": 1}, {"n": "Maruti Alto 800", "b": "Maruti", "p": 3.6, "c": 1}, {"n": "Maruti Alto K10", "b": "Maruti", "p": 3.95, "c": 5}, {"n": "Maruti Baleno", "b": "Maruti", "p": 7.87, "c": 1}, {"n": "Maruti Ciaz", "b": "Maruti", "p": 9.85, "c": 9}, {"n": "Maruti Dzire", "b": "Maruti", "p": 7.63, "c": 4}, {"n": "Maruti Ertiga", "b": "Maruti", "p": 9.95, "c": 5}, {"n": "Maruti Ignis", "b": "Maruti", "p": 5.71, "c": 1}, {"n": "Maruti Omni", "b": "Maruti", "p": 2.69, "c": 1}, {"n": "Maruti Ritz", "b": "Maruti", "p": 5.24, "c": 4}, {"n": "Maruti S-Cross", "b": "Maruti", "p": 8.61, "c": 1}, {"n": "Maruti SX4", "b": "Maruti", "p": 7.98, "c": 6}, {"n": "Maruti Swift", "b": "Maruti", "p": 6.49, "c": 5}, {"n": "Maruti Vitara Brezza", "b": "Maruti", "p": 9.83, "c": 1}, {"n": "Maruti Wagon R", "b": "Maruti", "p": 4.28, "c": 4}, {"n": "Toyota Camry", "b": "Toyota", "p": 23.73, "c": 1}, {"n": "Toyota Corolla", "b": "Toyota", "p": 12.35, "c": 1}, {"n": "Toyota Corolla Altis", "b": "Toyota", "p": 18.61, "c": 16}, {"n": "Toyota Etios Cross", "b": "Toyota", "p": 7.7, "c": 3}, {"n": "Toyota Etios G", "b": "Toyota", "p": 6.8, "c": 3}, {"n": "Toyota Etios GD", "b": "Toyota", "p": 7.85, "c": 1}, {"n": "Toyota Etios Liva", "b": "Toyota", "p": 6.4, "c": 4}, {"n": "Toyota Fortuner", "b": "Toyota", "p": 30.61, "c": 10}, {"n": "Toyota Innova", "b": "Toyota", "p": 16.09, "c": 9}], "results": [{"Model": "Linear Regression (Ridge)", "R2 Score": 0.941, "MAE (lakhs)": 0.706, "RMSE (lakhs)": 0.885, "CV R2 (mean)": 0.951, "CV R2 (std)": 0.021}, {"Model": "Random Forest", "R2 Score": 0.895, "MAE (lakhs)": 0.88, "RMSE (lakhs)": 1.179, "CV R2 (mean)": 0.94, "CV R2 (std)": 0.032}, {"Model": "Random Forest + Rules", "R2 Score": 0.891, "MAE (lakhs)": 0.917, "RMSE (lakhs)": 1.204, "CV R2 (mean)": 0.942, "CV R2 (std)": 0.034}, {"Model": "Decision Tree", "R2 Score": 0.883, "MAE (lakhs)": 0.89, "RMSE (lakhs)": 1.246, "CV R2 (mean)": 0.916, "CV R2 (std)": 0.039}], "sigma": 0.16374022883289277, "best": "Linear Regression (Ridge)", "scatter": [[5.95, 6.14], [3.15, 4.02], [7.25, 7.88], [5.5, 6.59], [3.9, 4.38], [4.5, 4.23], [3.95, 4.44], [4.5, 4.77], [2.65, 3.15], [5.3, 4.48], [6.25, 7.64], [7.75, 8.67], [3.65, 4.39], [4.5, 5.01], [4.5, 4.87], [6.45, 5.81], [12.9, 11.7], [7.45, 6.69], [4.9, 5.46], [3.75, 4.3], [2.9, 4.04], [20.75, 19.63], [6.25, 6.49], [2.65, 2.64], [5.9, 5.87], [4.35, 4.91], [5.0, 5.07], [6.0, 6.75], [2.35, 2.22], [14.25, 13.9], [12.5, 9.56], [8.25, 7.27], [8.4, 8.57], [3.0, 2.46], [3.1, 4.05], [7.05, 8.62], [4.75, 6.3], [2.85, 3.27], [5.25, 4.41], [1.5, 2.11]], "lin": {"b": -0.4786663528233225, "w": [0.008608933876431414, 0.05990098342365185, -0.018456456155889905, -0.0500534611442137, -0.0939112980779447, 0.14353760342308905, -0.04962630534514228, -0.03019316647854546, 0.03019316647854477, 0.031690224525839174, -0.031690224525839264, -0.07377693964583594, -0.07891562101794365, -0.03402001477475272, -0.2816096105503986], "mu": [2.197360351425261, 41218.15228426396, 0.03553299492385787, 4.411167512690355], "sd": [0.5274478706904455, 27429.94424800916, 0.25441551443942473, 2.8832576678205672]}};
+const L=D.lin,SG=D.sigma,LO=Math.exp(-0.6745*SG),HI=Math.exp(0.6745*SG);
+const B=["Honda","Hyundai","Maruti","Toyota"],F=["CNG","Diesel","Petrol"],S=["Dealer","Individual"],T=["Automatic","Manual"];
+const COND={Excellent:1.05,Good:1,Average:0.92,Poor:0.8};
+const $=id=>document.getElementById(id);
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const rnd=n=>Math.round(n/1000)*1000;
+function ratio(c){
+  const x=[...B.map(v=>+(v===c.b)),...F.map(v=>+(v===c.fuel)),...S.map(v=>+(v===c.seller)),...T.map(v=>+(v===c.trans))];
+  const nm=[Math.log(Math.min(Math.max(c.pp,2),36)),c.kms,c.own,c.age];
+  let s=L.b;x.forEach((v,i)=>s+=L.w[i]*v);nm.forEach((v,j)=>s+=L.w[11+j]*(v-L.mu[j])/L.sd[j]);
+  return Math.exp(s);
+}
+const predict=c=>ratio(c)*c.pp;
+const st={car:D.cars[0],ppR:0,kms:35000,age:4,own:0,fuel:"Petrol",trans:"Manual",seller:"Dealer",cond:"Good",yr:10000,photo:null};
+const parse=s=>+String(s).replace(/\D/g,"")||0;
+function mk(over){return {b:st.car.b,fuel:st.fuel,seller:st.seller,trans:st.trans,own:st.own,pp:Math.min(Math.max(st.ppR/1e5,0.5),100),kms:Math.min(Math.max(st.kms,500),500000),age:st.age,...over};}
+const val=over=>predict(mk(over))*COND[st.cond];
+function chips(id,opts,key,lab){const e=$(id);e.innerHTML="";opts.forEach(o=>{const b=document.createElement("button");b.textContent=lab?lab(o):o;b.className=st[key]===o?"on":"";b.onclick=()=>{st[key]=o;chips(id,opts,key,lab);render();};e.appendChild(b);});}
+function setCar(c){st.car=c;st.ppR=Math.round(c.p*1e5/1000)*1000;$("pp").value=st.ppR.toLocaleString("en-IN");}
+const sel=$("car");B.forEach(b=>{const g=document.createElement("optgroup");g.label=b;D.cars.filter(c=>c.b===b).forEach(c=>{const o=document.createElement("option");o.value=c.n;o.textContent=c.n;g.appendChild(o);});sel.appendChild(g);});
+sel.value="Honda City";sel.onchange=()=>{setCar(D.cars.find(c=>c.n===sel.value));render();};
+const fmtIn=(el,key)=>{el.oninput=()=>{const v=parse(el.value);el.value=v?v.toLocaleString("en-IN"):"";st[key]=v;render();};};
+fmtIn($("pp"),"ppR");fmtIn($("kms"),"kms");
+$("age").oninput=()=>{st.age=+$("age").value;render();};
+$("yr").oninput=()=>{st.yr=+$("yr").value;render();};
+function future(){return [0,1,2,3].map(n=>{const v=val({age:Math.min(st.age+n,15),kms:st.kms+n*st.yr});return {s:n?"+"+n+" year"+(n>1?"s":""):"Today",v:v*1e5,lo:v*LO*1e5,hi:v*HI*1e5};});}
+let C={};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function charts(){
+  if(!window.Chart)return;Object.values(C).forEach(c=>c.destroy());
+  const tx=css("--mut"),gr=css("--bd"),ac=css("--ac"),ac2=css("--ac2");
+  Chart.defaults.font.family="Inter,system-ui,sans-serif";
+  const base=(lab,tt)=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:tt}}},scales:{x:{ticks:{color:tx},grid:{display:false},title:{display:!!lab,text:lab,color:tx}},y:{ticks:{color:tx,callback:v=>"₹"+v+"L"},grid:{color:gr}}}});
+  const tip=c=>" "+inr(c.parsed.y*1e5);
+  const line=(id,col,lab)=>new Chart($(id),{type:"line",data:{labels:[],datasets:[{data:[],borderColor:col,backgroundColor:col+"33",fill:true,tension:.35,borderWidth:3,pointRadius:[],pointBackgroundColor:col}]},options:base(lab,tip)});
+  C.a=line("ch1",ac,"Car age (years)");C.k=line("ch2",ac2,"Kilometres driven (thousand)");
+  C.f=new Chart($("ch4"),{type:"line",data:{labels:[],datasets:[{data:[],borderWidth:0,pointRadius:0,fill:false},{data:[],borderWidth:0,pointRadius:0,fill:"-1",backgroundColor:ac2+"40"},{data:[],borderColor:ac,backgroundColor:ac,borderWidth:3,pointRadius:7,tension:.3,fill:false}]},options:base("",tip)});
+  const sh=r=>r.Model.replace(" (Ridge)","").replace("Random Forest","RF");
+  C.m=new Chart($("ch3"),{type:"bar",data:{labels:D.results.map(sh),datasets:[{label:"Test R²",data:D.results.map(r=>r["R2 Score"]),backgroundColor:ac,borderRadius:5},{label:"CV R²",data:D.results.map(r=>r["CV R2 (mean)"]),backgroundColor:ac2,borderRadius:5}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tx}}},scales:{x:{min:0.5,max:1,ticks:{color:tx},grid:{color:gr}},y:{ticks:{color:tx},grid:{display:false}}}}});
+  const mx=Math.max(...D.scatter.flat());
+  C.s=new Chart($("ch5"),{type:"scatter",data:{datasets:[{data:D.scatter.map(p=>({x:p[0],y:p[1]})),backgroundColor:ac+"bb",pointRadius:5},{type:"line",data:[{x:0,y:0},{x:mx,y:mx}],borderColor:"#ef4444",borderDash:[6,4],pointRadius:0,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:"Actual (₹ lakh)",color:tx},ticks:{color:tx},grid:{color:gr}},y:{title:{display:true,text:"Predicted (₹ lakh)",color:tx},ticks:{color:tx},grid:{color:gr}}}}});
+  render();
+}
+function cells(tr,vals,tag){vals.forEach(v=>{const c=document.createElement(tag||"td");c.textContent=v;tr.appendChild(c);});}
+function table(el,head,rows){el.innerHTML="";const t=document.createElement("table");const h=t.insertRow();cells(h,head,"th");rows.forEach(r=>cells(t.insertRow(),r));el.appendChild(t);}
+function ins(list){const e=$("ins");e.innerHTML="";list.forEach(([a,b])=>{const s=document.createElement("span"),x=document.createElement("b");x.textContent=a;s.append(x,document.createTextNode(" "+b));e.appendChild(s);});}
+let shown=0;
+function countUp(v){const el=$("price"),from=shown,t0=performance.now();shown=v;const step=t=>{const p=Math.min((t-t0)/450,1),e=1-Math.pow(1-p,3);el.textContent=inr(from+(v-from)*e);if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function render(){
+  const now=val()*1e5,fut=future(),np=Math.max(st.ppR,1),pct=now/np;
+  countUp(rnd(now));$("fbp").textContent=inr(rnd(now));$("rng").textContent="Likely range: "+inr(rnd(now*LO))+" to "+inr(rnd(now*HI));
+  const bd=$("badge"),lv=pct>=0.65?["Strong resale value","#16a34a22","var(--ok)"]:pct>=0.45?["Fair resale value","#f59e0b22","var(--warn)"]:["Low resale value","#ef444422","var(--bad)"];
+  bd.textContent=lv[0];bd.style.background=lv[1];bd.style.color=lv[2];
+  $("garc").setAttribute("stroke-dasharray",(Math.min(Math.max(pct,0),1)*251.3).toFixed(1)+" 252");$("gpct").textContent=Math.round(pct*100)+"%";
+  $("k2").textContent=inr(Math.max(np-rnd(now),0));$("k3").textContent=st.age+" yrs";
+  const d1=(1-val({age:Math.min(st.age+1,15)})*1e5/now)*100,dk=(1-val({kms:st.kms+10000})*1e5/now)*100;
+  $("k4").textContent="−"+d1.toFixed(0)+"%";
+  ins([["Year 1:","about "+d1.toFixed(0)+"% lower value after one more year"],["Mileage:","every extra 10,000 km costs about "+dk.toFixed(1)+"%"],["Condition:",st.cond+(COND[st.cond]===1?" (no adjustment)":" ("+(COND[st.cond]>1?"+":"")+Math.round((COND[st.cond]-1)*100)+"%)")]]);
+  $("pph").textContent=st.ppR?"= "+(st.ppR/1e5).toFixed(2)+" lakh":"Enter a price";$("kmh").textContent=st.kms?st.kms.toLocaleString("en-IN")+" km":"";
+  $("agev").textContent=st.age+(st.age===1?" year":" years");$("yrv").textContent=st.yr.toLocaleString("en-IN")+" km";
+  table($("ftab"),["When","Value","Likely range","% of new price"],fut.map(r=>[r.s,inr(rnd(r.v)),inr(rnd(r.lo))+" - "+inr(rnd(r.hi)),Math.round(r.v/np*100)+"%"]));
+  if(!C.a)return;
+  const A=[...Array(16).keys()];C.a.data.labels=A;C.a.data.datasets[0].data=A.map(a=>+val({age:a}).toFixed(2));C.a.data.datasets[0].pointRadius=A.map(a=>a===st.age?8:2);C.a.update();
+  const K=A.map(i=>i*10000),ki=Math.min(Math.round(st.kms/10000),15);
+  C.k.data.labels=K.map(v=>v/1000);C.k.data.datasets[0].data=K.map(v=>+val({kms:Math.max(v,500)}).toFixed(2));C.k.data.datasets[0].pointRadius=K.map((v,i)=>i===ki&&st.kms<=155000?8:2);C.k.update();
+  C.f.data.labels=fut.map(r=>r.s);C.f.data.datasets[0].data=fut.map(r=>+(r.lo/1e5).toFixed(2));C.f.data.datasets[1].data=fut.map(r=>+(r.hi/1e5).toFixed(2));C.f.data.datasets[2].data=fut.map(r=>+(r.v/1e5).toFixed(2));C.f.update();
+}
+function dash(){
+  const b=D.results[0],m=$("dash");m.innerHTML="";
+  [["R² score",b["R2 Score"].toFixed(3)],["MAE",inr(b["MAE (lakhs)"]*1e5)],["RMSE",inr(b["RMSE (lakhs)"]*1e5)],["CV R² ± std",b["CV R2 (mean)"].toFixed(3)+" ± "+b["CV R2 (std)"].toFixed(3)]].forEach(([k,v])=>{const d=document.createElement("div"),x=document.createElement("b"),s=document.createElement("small");x.textContent=v;s.textContent=k;d.append(x,s);m.appendChild(d);});
+  table($("mtab"),["Model","R²","MAE (₹)","RMSE (₹)","CV R²"],D.results.map(r=>[r.Model,r["R2 Score"].toFixed(3),Math.round(r["MAE (lakhs)"]*1e5).toLocaleString("en-IN"),Math.round(r["RMSE (lakhs)"]*1e5).toLocaleString("en-IN"),r["CV R2 (mean)"].toFixed(3)]));
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.t));setTimeout(()=>Object.values(C).forEach(c=>c.resize()),30);});
+$("fb").onclick=()=>$("resCard").scrollIntoView({behavior:"smooth"});
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f||!f.type.startsWith("image/"))return;const r=new FileReader();r.onload=()=>{st.photo=r.result;$("pimg").src=r.result;$("pimg").style.display="block";};r.readAsDataURL(f);};
+async function makePdf(){
+  const msg=$("pdfmsg");msg.textContent="";
+  const dl=window.claude&&await window.claude.use("downloads").catch(()=>null);
+  if(!dl){msg.textContent="Downloads are not available in this view. Use the Streamlit app from the project zip to get the PDF.";return;}
+  if(!window.jspdf){msg.textContent="The PDF library did not load. Please check your internet connection.";return;}
+  const d=new window.jspdf.jsPDF({unit:"pt",format:"a4"}),R=n=>"Rs. "+Math.round(n).toLocaleString("en-IN");
+  let y=50;const ln=(t,sz=10.5,bold=false,col=[26,29,46])=>{if(y>790){d.addPage();y=50;}d.setFont("helvetica",bold?"bold":"normal");d.setFontSize(sz);d.setTextColor(...col);d.text(String(t),40,y);y+=sz+6;};
+  const H=t=>{y+=6;ln(t,14,true,[79,70,229]);};
+  const now=val()*1e5,fut=future(),np=Math.max(st.ppR,1);
+  ln("Used Car Price Report",22,true);ln(st.car.n+"  |  ML-based resale price estimate",10);
+  H("1. Car Details");[["Car",st.car.n],["New car price",R(st.ppR)],["Age",st.age+" years"],["Km driven",st.kms.toLocaleString("en-IN")+" km"],["Fuel / Transmission",st.fuel+" / "+st.trans],["Seller / Owners",st.seller+" / "+st.own],["Condition",st.cond]].forEach(([k,v])=>ln(k+":  "+v));
+  H("2. Predicted Price");ln(R(rnd(now)),20,true,[79,70,229]);ln("Typical range: "+R(rnd(now*LO))+" - "+R(rnd(now*HI))+"  |  "+Math.round(now/np*100)+"% of the new price");
+  H("3. Future Value (1, 2 and 3 years)");
+  try{d.addImage(C.f.toBase64Image(),"PNG",40,y,500,200);y+=210;}catch(e){}
+  fut.forEach(r=>ln(r.s+":  "+R(rnd(r.v))+"   (range "+R(rnd(r.lo))+" - "+R(rnd(r.hi))+")"));
+  H("4. Analysis");const d1=(1-val({age:Math.min(st.age+1,15)})*1e5/now)*100,dk=(1-val({kms:st.kms+10000})*1e5/now)*100;
+  ln("- The car is expected to lose about "+d1.toFixed(0)+"% of its value over the next year.");ln("- Every extra 10,000 km driven reduces the value by about "+dk.toFixed(1)+"%.");
+  ln("- A rule-based adjustment was applied for condition (the training data has no condition).");ln("- Prices are based on about 200 Indian cars from 2018, so this is an estimate.");
+  H("5. Model Performance");ln("Best model: "+D.best);D.results.forEach(r=>ln(r.Model+":  R2 "+r["R2 Score"].toFixed(3)+"  MAE "+R(r["MAE (lakhs)"]*1e5)+"  RMSE "+R(r["RMSE (lakhs)"]*1e5)+"  CV "+r["CV R2 (mean)"].toFixed(3)+" +- "+r["CV R2 (std)"].toFixed(3),9.5));
+  if(st.photo){try{const im=$("pimg"),w=Math.min(300,im.naturalWidth),h=w*im.naturalHeight/im.naturalWidth;if(y+h>780){d.addPage();y=50;}H("6. Car Photo");d.addImage(st.photo,"JPEG",40,y,w,h);}catch(e){}}
+  try{await dl.save({filename:"car_price_report.pdf",data:d.output("blob")});msg.textContent="Your PDF is ready.";}catch(e){msg.textContent=e&&e.code==="declined"?"Download cancelled.":"The download failed. Please try again.";}
+}
+$("pdf").onclick=makePdf;
+chips("c_own",[0,1,2,3],"own");chips("c_fuel",F,"fuel",o=>({Petrol:"⛽ Petrol",Diesel:"🛢️ Diesel",CNG:"🌿 CNG"}[o]));chips("c_trans",T,"trans");chips("c_seller",S,"seller");
+chips("c_cond",Object.keys(COND),"cond",o=>({Excellent:"🟢 Excellent",Good:"🔵 Good",Average:"🟠 Average",Poor:"🔴 Poor"}[o]));
+$("tagr2").textContent="📊 R² "+D.results[0]["R2 Score"];dash();
+setCar(D.cars.find(c=>c.n==="Honda City"));$("kms").value=st.kms.toLocaleString("en-IN");
+render();
+if(document.readyState==="complete")charts();else window.addEventListener("load",charts);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",charts);
+</script></body></html>

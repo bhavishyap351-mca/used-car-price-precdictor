@@ -1,0 +1,4 @@
+# Only needed if you want to open the Jupyter notebook (the app does not need these)
+-r requirements.txt
+seaborn>=0.12
+jupyter>=1.0
